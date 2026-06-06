@@ -1,0 +1,42 @@
+/* --- MEDIA QUERIES DESIGN LAYOUT (MOBILE FIRST) --- */
+
+@media (max-width: 1024px) {
+    .main-content {
+        grid-template-columns: 1fr; /* Stack kolom kiri dan kanan menjadi satu baris vertikal */
+    }
+    
+    .right-column {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+    
+    .history-card {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    
+    .control-area {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .right-column {
+        grid-template-columns: 1fr;
+    }
+    
+    .history-card {
+        grid-column: span 1;
+    }
+    
+    .metrics-grid {
+        grid-template-columns: 1fr; /* Kartu indikator berderet tunggal pada layar HP */
+    }
+}

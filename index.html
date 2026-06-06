@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaSense Dashboard V2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/animation.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <header class="main-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-fish-fins logo-icon"></i>
+                <div class="logo-text">
+                    <h1>AquaSense</h1>
+                    <p>V2.0 — Smart Aquarium System</p>
+                </div>
+            </div>
+            
+            <div class="control-area">
+                <div class="select-wrapper">
+                    <i class="fa-solid fa-cubes"></i>
+                    <select id="deviceSelector">
+                        <option value="AQ001">Aquarium AQ001</option>
+                        <option value="AQ002">Aquarium AQ002</option>
+                        <option value="AQ003">Aquarium AQ003</option>
+                    </select>
+                </div>
+                <div id="statusBadge" class="status-badge offline">
+                    <span class="dot"></span> <span class="text">Menghubungkan...</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            
+            <section class="left-column">
+                
+                <div class="aquarium-card">
+                    <div class="aquarium-water" id="aquariumWater">
+                        <div class="water-status" id="fishStatusLabel">Healthy</div>
+                        
+                        <div class="fish-food" id="fishFood"></div>
+
+                        <svg class="svg-fish healthy" id="svgFish" viewBox="0 0 200 100">
+                            <g class="fish-group">
+                                <path class="fish-tail" d="M40,50 L10,25 L25,50 L10,75 Z" fill="#00e5ff" />
+                                <ellipse class="fish-body" cx="95" cy="50" rx="55" ry="32" fill="#00b0ff" />
+                                <circle class="fish-eye" cx="130" cy="42" r="6" fill="#0f2043" />
+                                <circle class="fish-eye-pupil" cx="132" cy="40" r="2" fill="#ffffff" />
+                                <path class="fish-fin" d="M90,65 Q75,85 70,70 Z" fill="#00e5ff" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="card-icon temp"><i class="fa-solid fa-temperature-half"></i></div>
+                        <div class="card-info">
+                            <h3>Suhu Air</h3>
+                            <p class="value"><span id="valTemperature">--.-</span> <span class="unit">°C</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="card-icon hum"><i class="fa-solid fa-droplet"></i></div>
+                        <div class="card-info">
+                            <h3>Kelembapan Mikro</h3>
+                            <p class="value"><span id="valHumidity">--</span> <span class="unit">%</span></p>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="card-icon light"><i class="fa-solid fa-sun"></i></div>
+                        <div class="card-info">
+                            <h3>Intensitas Cahaya</h3>
+                            <p class="value"><span id="valLight">----</span> <span class="unit">ADC</span></p>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="card-icon lamp" id="iconLampContainer"><i class="fa-solid fa-lightbulb"></i></div>
+                        <div class="card-info">
+                            <h3>Lampu Akuarium</h3>
+                            <p class="value" id="valLamp">OFF</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fa-solid fa-chart-line"></i> Grafik Tren Sensor Terkini</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="realtimeChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="right-column">
+                
+                <div class="control-card trigger-card">
+                    <h3><i class="fa-solid fa-cookie-bite"></i> Pemberian Pakan Manual</h3>
+                    <p class="control-desc">Ketuk tombol di bawah untuk menggerakkan motor servo feeder secara instan.</p>
+                    <button id="btnFeedNow" class="btn-primary"><i class="fa-solid fa-utensils"></i> BERI PAKAN SEKARANG</button>
+                </div>
+
+                <div class="control-card threshold-card">
+                    <h3><i class="fa-solid fa-sliders"></i> Pengaturan Ambang Batas LDR</h3>
+                    <p class="control-desc">Atur tingkat kegelapan ruangan untuk otomatisasi sakelar relay lampu.</p>
+                    <div class="range-container">
+                        <input type="range" id="sliderThreshold" min="100" max="4000" step="50" value="1200">
+                        <div class="range-values">
+                            <span>100 (Sangat Terang)</span>
+                            <span class="current-val" id="displayThreshold">1200</span>
+                            <span>4000 (Gelap Gulita)</span>
+                        </div>
+                    </div>
+                    <button id="btnSaveThreshold" class="btn-secondary">Perbarui Batas</button>
+                </div>
+
+                <div class="control-card schedule-card">
+                    <h3><i class="fa-solid fa-clock"></i> Manajemen Jadwal Pakan</h3>
+                    <p class="control-desc">Atur siklus waktu pakan terjadwal harian (sinkronisasi RTC/NTP Perangkat).</p>
+                    
+                    <div class="slots-container">
+                        <div class="slot-row" id="slot1_container">
+                            <div class="slot-info">
+                                <i class="fa-solid fa-circle-dot slot-dot s1"></i>
+                                <div>
+                                    <h4>Jadwal Pagi (Slot 1)</h4>
+                                    <div class="input-time-group">
+                                        <input type="number" id="slot1_hour" min="0" max="23" placeholder="JJ"> : 
+                                        <input type="number" id="slot1_minute" min="0" max="59" placeholder="MM">
+                                    </div>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="slot1_enabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="slot-row" id="slot2_container">
+                            <div class="slot-info">
+                                <i class="fa-solid fa-circle-dot slot-dot s2"></i>
+                                <div>
+                                    <h4>Jadwal Sore (Slot 2)</h4>
+                                    <div class="input-time-group">
+                                        <input type="number" id="slot2_hour" min="0" max="23" placeholder="JJ"> : 
+                                        <input type="number" id="slot2_minute" min="0" max="59" placeholder="MM">
+                                    </div>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="slot2_enabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <button id="btnSaveSchedule" class="btn-secondary">Simpan Semua Jadwal</button>
+                </div>
+
+                <div class="control-card history-card">
+                    <h3><i class="fa-solid fa-history"></i> Log Riwayat Pakan</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waktu Kejadian</th>
+                                    <th>Metode</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <tr>
+                                    <td colspan="2" class="empty-table">Memuat riwayat...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+                "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+            }
+        }
+    </script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

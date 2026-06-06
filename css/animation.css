@@ -1,0 +1,153 @@
+/* --- AQUARIUM CANVAS AREA CONFIGURATION --- */
+.aquarium-card {
+    padding: 0; /* Menghilangkan padding bawaan card agar frame penuh */
+    overflow: hidden;
+    height: 240px;
+    position: relative;
+}
+
+.aquarium-water {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #0f2b48 0%, #06162c 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Label Status Di Dalam Akuarium */
+.water-status {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    z-index: 10;
+}
+
+/* --- ANIMASI GELEMBUR AIR (BUBBLES) --- */
+.bubble {
+    position: absolute;
+    bottom: -20px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    animation: floatUp 6s infinite linear;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-260px) translateX(20px); opacity: 0; }
+}
+
+/* --- ELEMEN PAKAN IKAN --- */
+.fish-food {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: #cca070;
+    border-radius: 50%;
+    top: -10px;
+    left: 50%;
+    opacity: 0;
+    z-index: 5;
+}
+
+.fish-food.dropping {
+    animation: foodDrop 1.5s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+}
+
+@keyframes foodDrop {
+    0% { top: -10px; opacity: 1; }
+    80% { top: 160px; opacity: 1; }
+    100% { top: 165px; opacity: 0; }
+}
+
+/* --- ANIMASI UTAMA INTERAKTIF IKAN SVG --- */
+.svg-fish {
+    position: absolute;
+    width: 90px;
+    height: 45px;
+    top: 40%;
+    left: -100px;
+    z-index: 4;
+    transition: filter 0.5s ease;
+}
+
+/* 1. STATE HEALTHY (Berenang Santai Loop) */
+.svg-fish.healthy {
+    animation: swimPattern 12s infinite linear;
+}
+.svg-fish.healthy .fish-tail {
+    animation: tailWag 0.6s infinite ease-in-out alternate;
+}
+
+/* 2. STATE FEEDING (Mengejar pakan dengan agresif) */
+.svg-fish.feeding {
+    animation: catchFood 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+.svg-fish.feeding .fish-tail {
+    animation: tailWag 0.2s infinite ease-in-out alternate; /* Kibasan ekor sangat cepat */
+}
+
+/* 3. STATE FED (Gembira, Berputar dan Aktif) */
+.svg-fish.fed {
+    animation: happyDance 4s 1 linear forwards;
+}
+.svg-fish.fed .fish-tail {
+    animation: tailWag 0.4s infinite ease-in-out alternate;
+}
+
+/* 4. STATE DEVICE OFFLINE (Pingsan, Tenggelam ke Dasar, Redup) */
+.svg-fish.offline {
+    animation: sinkDown 3s 1 ease-out forwards;
+    filter: grayscale(1) opacity(0.3);
+}
+.svg-fish.offline .fish-tail {
+    animation: none; /* Ekor diam */
+}
+
+/* --- KEYFRAMES ENGINE ANIMASI --- */
+@keyframes tailWag {
+    0% { transform: rotate(-5deg); transform-origin: 40px 50px; }
+    100% { transform: rotate(5deg); transform-origin: 40px 50px; }
+}
+
+@keyframes swimPattern {
+    0% { left: -100px; transform: scaleX(1) translateY(0); }
+    48% { left: calc(100% + 20px); transform: scaleX(1) translateY(-10px); }
+    50% { left: calc(100% + 20px); transform: scaleX(-1) translateY(-10px); }
+    98% { left: -100px; transform: scaleX(-1) translateY(10px); }
+    100% { left: -100px; transform: scaleX(1) translateY(0); }
+}
+
+@keyframes catchFood {
+    0% { left: 10%; top: 50%; transform: scaleX(1); }
+    80% { left: 46%; top: 55%; transform: scaleX(1) rotate(-20px); }
+    100% { left: 52%; top: 60%; transform: scaleX(1); }
+}
+
+@keyframes happyDance {
+    0% { left: 52%; top: 60%; transform: scaleX(1); }
+    25% { left: 65%; top: 20%; transform: scaleX(1) rotate(-30deg); }
+    50% { left: 35%; top: 30%; transform: scaleX(-1) rotate(30deg); }
+    75% { left: 50%; top: 45%; transform: scaleX(1); }
+    100% { left: 110%; transform: scaleX(1); } /* Keluar frame untuk reset ke pola normal */
+}
+
+@keyframes sinkDown {
+    0% { left: 30%; top: 40%; transform: rotate(0deg); }
+    100% { left: 35%; top: 75%; transform: rotate(70deg) scaleX(1); }
+}
+
+@keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(0, 230, 118, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0); }
+}
